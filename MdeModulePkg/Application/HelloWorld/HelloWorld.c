@@ -22,6 +22,9 @@
 //
 GLOBAL_REMOVE_IF_UNREFERENCED EFI_STRING_ID  mStringHelpTokenId = STRING_TOKEN (STR_HELLO_WORLD_HELP_INFORMATION);
 
+
+#define   FOUR_KB_BUFFER      (4*1024)
+
 /**
   The user Entry Point for Application. The user code starts with this function
   as the real entry point for the application.
@@ -41,6 +44,7 @@ UefiMain (
   )
 {
   UINT32  Index;
+  UINT8   Check_LNK1237[FOUR_KB_BUFFER] = { 0 };
 
   Index = 0;
 
@@ -53,6 +57,13 @@ UefiMain (
       // Use UefiLib Print API to print string to UEFI console
       //
       Print ((CHAR16 *)PcdGetPtr (PcdHelloWorldPrintString));
+      if (Index % 2 == 0) Check_LNK1237[Index % 16] = FeaturePcdGet (PcdHelloWorldPrintEnable);
+    }
+  }
+
+  for (Index = 0; Index < 16; Index++) {
+    if (Check_LNK1237[Index] != 0) {
+      Print (L"Check_LNK1237[%d] is not zero]", Index);
     }
   }
 
